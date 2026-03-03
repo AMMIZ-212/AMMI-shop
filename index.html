@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMMI V5.3 Full Online</title>
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#111;color:white;overflow-x:hidden;}
+/* LOGIN */
+#loginPage{position:fixed;width:100%;height:100%;background:#111;display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:5000;}
+#loginPage input{margin:10px;padding:10px;border-radius:10px;border:none;width:200px;}
+#loginPage button{padding:10px 20px;border:none;border-radius:10px;background:#ff3cac;color:white;cursor:pointer;font-weight:bold;}
+
+/* HEADER */
+header{position:fixed;width:100%;padding:20px 50px;display:flex;justify-content:space-between;align-items:center;z-index:1000;background:rgba(0,0,0,0.5);}
+.logo{font-size:28px;color:#00ffea;font-weight:bold;}
+nav a{margin-left:25px;color:white;text-decoration:none;transition:0.3s;}
+nav a:hover{color:#ff3cac;}
+
+/* HERO */
+.hero{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;}
+.hero h1{font-size:70px;background:linear-gradient(90deg,#00ffea,#ff3cac);-webkit-background-clip:text;color:transparent;}
+.hero button{margin-top:40px;padding:15px 50px;border-radius:30px;border:none;background:#ff3cac;color:white;cursor:pointer;font-weight:bold;transition:0.3s;}
+.hero button:hover{transform:scale(1.1);background:#00ffea;}
+
+/* 3D canvas */
+#threeCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;}
+
+/* PRODUCTS */
+.products{padding:120px 50px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:40px;}
+.card{background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);border-radius:20px;overflow:hidden;transition:0.5s;}
+.card:hover{transform:translateY(-10px) rotateY(10deg);}
+.card img{width:100%;height:280px;object-fit:cover;transition:0.5s;}
+.card-content{padding:20px;text-align:center;}
+.price{color:#00ffea;margin:10px 0;}
+.card button{padding:10px 25px;background:#ff3cac;border:none;color:white;cursor:pointer;border-radius:20px;transition:0.3s;}
+.card button:hover{transform:scale(1.05);}
+
+/* CART */
+.cart{position:fixed;right:-400px;top:0;width:350px;height:100%;background:#111;padding:20px;transition:0.4s;overflow-y:auto;z-index:2000;}
+.cart.active{right:0;}
+.cart h2{margin-bottom:20px;}
+.cart-item{margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+.total{margin-top:15px;font-weight:bold;}
+.checkout{margin-top:15px;padding:10px;background:#00ffea;border:none;width:100%;cursor:pointer;font-weight:bold;}
+
+/* CHECKOUT MODAL */
+.checkout-modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:none;justify-content:center;align-items:center;z-index:3000;}
+.checkout-modal.active{display:flex;}
+.checkout-box{background:#1e1e1e;padding:30px;border-radius:20px;width:300px;}
+.checkout-box input{width:100%;padding:10px;margin-bottom:10px;border:none;border-radius:10px;}
+.checkout-box button{width:100%;padding:10px;background:#ff3cac;border:none;color:white;cursor:pointer;}
+
+/* ADMIN PANEL */
+.admin{position:fixed;bottom:20px;left:20px;background:#00ffea;padding:10px 20px;cursor:pointer;font-weight:bold;z-index:4000;}
+.admin-panel{position:fixed;bottom:-400px;left:0;width:100%;background:#111;padding:20px;transition:0.4s;z-index:4000;}
+.admin-panel.active{bottom:0;}
+.admin-panel input{padding:8px;margin:5px;}
+.admin-panel button{padding:8px 15px;background:#ff3cac;border:none;color:white;cursor:pointer;}
+
+/* CONTACT FORMSPREE */
+#contact{padding:100px 50px;background:#111;text-align:center;}
+#contact h2{color:#00ffea;margin-bottom:30px;}
+#contact input,#contact textarea{padding:10px;margin:5px;border-radius:10px;border:none;}
+#contact textarea{width:520px;height:100px;}
+
+/* PROMO */
+#promo{padding:50px;text-align:center;background:#1b1b1b;}
+#promo h2{color:#ff3cac;margin-bottom:20px;}
+#promo input{padding:10px;width:250px;border-radius:10px;border:none;}
+#promo button{padding:10px 25px;background:#00ffea;border:none;color:white;border-radius:20px;cursor:pointer;}
+
+/* ANIMATIONS */
+@keyframes fadeIn{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+<h2>Login AMMI</h2>
+<input type="text" id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<!-- 3D BACKGROUND -->
+<canvas id="threeCanvas"></canvas>
+
+<header>
+<div class="logo">AMMI 3D</div>
+<nav>
+<a href="#">Home</a>
+<a href="#products">Shop</a>
+<a href="#contact">Contact</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>AMMI STORE 2026</h1>
+<button onclick="scrollToProducts()">SHOP NOW</button>
+</section>
+
+<section class="products" id="products"></section>
+
+<!-- CONTACT FORMSPREE -->
+<section id="contact">
+<h2>Contact Us</h2>
+<form action="https://formspree.io/f/YOUR_FORM_ID" method="POST" target="_blank">
+<input type="text" name="name" placeholder="Your Name" required>
+<input type="email" name="email" placeholder="Your Email" required>
+<textarea name="message" placeholder="Your Message" required></textarea><br>
+<button type="submit">Send Message</button>
+</form>
+</section>
+
+<!-- PROMO -->
+<section id="promo">
+<h2>Apply Promo Code</h2>
+<input id="promoCode" type="text" placeholder="Enter Code PXSTORE">
+<button onclick="applyPromo()">Apply</button>
+<p id="promoStatus"></p>
+</section>
+
+<!-- CART -->
+<div class="cart" id="cart">
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+<div class="total" id="total">Total: 0 DH</div>
+<button class="checkout" onclick="openCheckout()">Checkout</button>
+</div>
+
+<!-- CHECKOUT -->
+<div class="checkout-modal" id="checkoutModal">
+<div class="checkout-box">
+<h3>Checkout</h3>
+<input placeholder="Full Name">
+<input placeholder="Card Number">
+<button onclick="completeOrder()">Pay Now</button>
+</div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin" onclick="toggleAdmin()">ADMIN</div>
+<div class="admin-panel" id="adminPanel">
+<input id="pname" placeholder="Product Name">
+<input id="pprice" placeholder="Price">
+<input id="pimg" placeholder="Image URL">
+<button onclick="addProduct()">Add Product</button>
+</div>
+
+<script>
+// ===== LOGIN =====
+function login(){
+let user=document.getElementById("username").value;
+let pass=document.getElementById("password").value;
+if(user==="zakaria" && pass==="ammi"){document.getElementById("loginPage").style.display="none";}
+else{alert("Wrong credentials!");}}
+
+// ===== PRODUCTS =====
+let products=[
+{name:"3D Sneakers",price:799,img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff"},
+{name:"Street Hoodie",price:399,img:"https://images.unsplash.com/photo-1520975922284-5a6f3a8d5c8a"}
+];
+let container=document.getElementById("products");
+function renderProducts(){
+container.innerHTML="";
+products.forEach((p)=>{
+container.innerHTML+=`
+<div class="card">
+<img src="${p.img}">
+<div class="card-content">
+<h3>${p.name}</h3>
+<div class="price">${p.price} DH</div>
+<button onclick="addToCart(${products.indexOf(p)})">Add To Cart</button>
+</div>
+</div>`;});
+}
+renderProducts();
+
+// ===== CART =====
+let cart=[];let total=0;
+function addToCart(i){cart.push(products[i]);total+=products[i].price;updateCart();}
+function updateCart(){
+let items=document.getElementById("cartItems");items.innerHTML="";
+cart.forEach((p,index)=>{
+items.innerHTML+=`<div class="cart-item">${p.name} - ${p.price} DH <span onclick="removeItem(${index})" style="cursor:pointer;color:#ff3cac;">x</span></div>`;});
+document.getElementById("total").innerText="Total: "+total+" DH";}
+function removeItem(i){total-=cart[i].price;cart.splice(i,1);updateCart();}
+function toggleCart(){document.getElementById("cart").classList.toggle("active");}
+function openCheckout(){document.getElementById("checkoutModal").classList.add("active");}
+function completeOrder(){alert("Order Completed 🔥");cart=[];total=0;updateCart();document.getElementById("checkoutModal").classList.remove("active");}
+
+// ===== ADMIN =====
+function toggleAdmin(){document.getElementById("adminPanel").classList.toggle("active");}
+function addProduct(){let name=document.getElementById("pname").value;
+let price=parseInt(document.getElementById("pprice").value);
+let img=document.getElementById("pimg").value;
+products.push({name,price,img});renderProducts();
+document.getElementById("pname").value="";document.getElementById("pprice").value="";document.getElementById("pimg").value="";}
+
+// ===== SCROLL =====
+function scrollToProducts(){document.getElementById("products").scrollIntoView({behavior:"smooth"});}
+
+// ===== 3D BACKGROUND =====
+let scene=new THREE.Scene();
+let camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+let renderer=new THREE.WebGLRenderer({canvas:document.getElementById("threeCanvas"),alpha:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+camera.position.z=5;
+let light=new THREE.DirectionalLight(0xffffff,1);light.position.set(5,5,5);scene.add(light);
+let cube=new THREE.BoxGeometry();let material=new THREE.MeshStandardMaterial({color:0x00ffea,metalness:0.7,roughness:0.2});
+let mesh=new THREE.Mesh(cube,material);scene.add(mesh);
+function animate3D(){requestAnimationFrame(animate3D);mesh.rotation.x+=0.01;mesh.rotation.y+=0.01;renderer.render(scene,camera);}
+animate3D();
+
+// ===== GSAP Scroll Anim =====
+gsap.registerPlugin(ScrollTrigger);
+gsap.from(".products",{opacity:0,y:50,duration:1,scrollTrigger:{trigger:".products",start:"top 80%"}});
+
+// ===== PROMO CODE =====
+function applyPromo(){
+let code=document.getElementById("promoCode").value.toUpperCase();
+if(code==="PXSTORE"){let discount=total*0.2;total-=discount;updateCart();document.getElementById("promoStatus").innerText="Promo Applied! 20% Off 💎";document.getElementById("promoCode").value="";}
+else{document.getElementById("promoStatus").innerText="Invalid Code!";}
+}
+</script>
+
+</body>
+</html>
